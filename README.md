@@ -1,38 +1,15 @@
-# FitMitra Safari PWA — Free Fix v4
+# FitMitra Safari v5
 
-A free Safari / Add to Home Screen tracker. No Xcode, paid API, backend or subscription. Existing FitMitra localStorage key (`fitmitra_v2`) is preserved so existing entries remain available when this update replaces the hosted files in the same browser origin.
+Free Safari PWA. Upload these four files to the root of the existing GitHub Pages repository.
 
-## Files to upload to the ROOT of the existing `fitmitra` GitHub repository
-- `index.html`
-- `sw.js`
-- `manifest.webmanifest`
-
-## What is fixed
-- Daily Review x-callback handling accepts `result`, `output`, `text`, or `shortcutOutput`.
-- Imports Steps, Resting HR, HRV, VO2 Max, Walking Distance, Exercise, Active Energy, Respiratory Rate, and Cardio Recovery.
-- Same-day sync updates the existing record instead of creating duplicates.
-- Local date uses the iPhone's local timezone (India date no longer rolls back around midnight).
-- Service worker cache version bumped to v4 so the updated page can replace the old cached page.
-
-## One required Shortcuts check
-Open the existing `FitMitra – Daily Review` shortcut. Ensure the final action returns the assembled summary text. If needed, add **Stop and Output** as the last action and feed it the Text action containing the summary. Use labels like:
-
-```text
-Steps: 8500
-Resting HR: 62
-HRV: 45
-VO2 Max: 34
-Walking Distance: 6.2 km
-Exercise: 35 min
-Active Energy: 420 kcal
-Respiratory Rate: 15
-Cardio Recovery: 28
-```
-
-Do not create new individual shortcuts. This uses the existing `FitMitra – Daily Review` shortcut.
+## Included
+- Local-only daily logs and backup/restore.
+- Food diary automatically estimates calories and protein from supported food names and portions using a small offline rule-based reference. Estimates are approximate; unknown foods will not receive invented numbers.
+- Apple Watch metrics can be imported from the existing FitMitra – Daily Review Shortcut output.
+- Dashboard displays today's synced steps, HRV, active energy and exercise, plus latest RHR and VO2 max.
 
 ## Important iOS limitation
-Safari/PWA cannot query HealthKit directly or run Shortcuts silently in the background. The user must tap Sync and iOS may switch to Shortcuts. x-callback result delivery depends on iOS and the shortcut returning output; verify on the actual iPhone. If iOS returns without text, paste the displayed summary into the import box.
+Safari/PWA cannot directly read HealthKit. The existing Shortcuts integration uses x-callback-url, but iOS may return the callback to Safari rather than the Home Screen web app. Safari browser and installed Home Screen web app storage may be isolated. If the callback lands in Safari, use the displayed output and import it into the Home Screen app; this is a platform limitation, not a background sync. True automatic HealthKit access requires a native app.
 
-## Privacy
-Logs remain in this browser's localStorage. They are not uploaded to GitHub Pages. GitHub hosts only the static app code. Export backups regularly; browser data clearing can remove local entries.
+## Food estimate limitations
+Offline estimates cover common portions/foods (rice, roti, dal, eggs, rohu/fish, chicken, paneer, sabzi, fruit, roasted chana, curd). They are not nutrition-label values and depend on actual portion, recipe and oil. Add specific quantities; unsupported foods will not be assigned made-up calories.

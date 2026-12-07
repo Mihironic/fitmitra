@@ -17,8 +17,12 @@ header{background:#10251f;color:white;padding:22px 18px 20px;border-radius:0 0 2
 <div class="grid">
 <div class="card metric"><small>Latest weight</small><strong id="weightNow">85.0 kg</strong><span>Goal: 70 kg</span></div>
 <div class="card metric"><small>Progress to goal</small><strong id="lost">0.0 kg</strong><span id="remaining">15 kg to go</span></div>
-<div class="card metric"><small>Latest resting HR</small><strong id="rhr">—</strong><span>bpm · log from Watch</span></div>
-<div class="card metric"><small>Latest VO₂ Max</small><strong id="vo2">—</strong><span>ml/kg/min · estimate</span></div>
+<div class="card metric"><small>Resting HR</small><strong id="rhr">—</strong><span>bpm · latest Watch sync</span></div>
+<div class="card metric"><small>VO₂ Max</small><strong id="vo2">—</strong><span>ml/kg/min · latest Watch sync</span></div>
+<div class="card metric"><small>Today's steps</small><strong id="stepsNow">—</strong><span>Apple Watch</span></div>
+<div class="card metric"><small>Today's HRV</small><strong id="hrvNow">—</strong><span>ms</span></div>
+<div class="card metric"><small>Active energy</small><strong id="energyNow">—</strong><span>kcal</span></div>
+<div class="card metric"><small>Exercise</small><strong id="exerciseNow">—</strong><span>minutes</span></div>
 </div>
 <div class="section">Six-month goal</div><div class="card"><div style="display:flex;justify-content:space-between"><b>Progress</b><span id="pct" class="muted">0%</span></div><div class="progress"><i id="bar" style="width:0%"></i></div><div class="muted">Use weekly averages; daily weight changes are normal.</div></div>
 <div class="section">Today's checklist</div><div class="card" id="dailyChecks"></div>
@@ -28,7 +32,7 @@ header{background:#10251f;color:white;padding:22px 18px 20px;border-radius:0 0 2
 <div class="section">Latest entries</div><div class="card" id="recent"></div>
 </section>
 <section id="weight" class="page"><div class="section">⚖️ Weight & waist</div><div class="card"><form id="wf"><label>Date</label><input id="wd" type="date" required><label>Weight (kg)</label><input id="wv" type="number" min="30" max="300" step=".1" required><label>Waist (cm), optional</label><input id="waist" type="number" min="30" max="200" step=".1"><button class="primary">Save entry</button></form></div><div class="section">History</div><div class="card" id="wh"></div></section>
-<section id="food" class="page"><div class="section">🥗 Food diary</div><div class="card"><form id="ff"><label>Date</label><input id="fd" type="date" required><label>Meal</label><select id="fm"><option>Breakfast</option><option>Lunch</option><option>Snack</option><option>Dinner</option></select><label>Food & portion</label><textarea id="ft" rows="3" placeholder="e.g. 1 katori usna rice, rohu curry, sabzi"></textarea><div class="row"><div><label>Calories (optional)</label><input id="fc" type="number" min="0"></div><div><label>Protein (g, optional)</label><input id="fp" type="number" min="0"></div></div><button class="primary">Save meal</button></form></div><div class="section">Suggested weekly food rotation</div><div class="card">
+<section id="food" class="page"><div class="section">🥗 Food diary</div><div class="card"><form id="ff"><label>Date</label><input id="fd" type="date" required><label>Meal</label><select id="fm"><option>Breakfast</option><option>Lunch</option><option>Snack</option><option>Dinner</option></select><label>Food & portion</label><textarea id="ft" rows="3" placeholder="e.g. 1 katori usna rice, 150 g rohu curry, 1 bowl lauki sabzi"></textarea><div class="notice" style="margin-top:10px;margin-bottom:8px">Calories and protein are estimated automatically from your food description. You do not need to enter them.</div><div class="row"><div><label>Estimated calories</label><input id="fc" type="number" readonly placeholder="Auto estimate"></div><div><label>Estimated protein (g)</label><input id="fp" type="number" readonly placeholder="Auto estimate"></div></div><div id="foodEstimateNote" class="muted">Describe food and portion to calculate an estimate.</div><button class="primary">Save meal</button></form></div><div class="section">Suggested weekly food rotation</div><div class="card">
 <div class="meal"><b>Breakfast</b><div class="muted">Besan chilla + curd · eggs + small roti · vegetable oats</div></div>
 <div class="meal"><b>Lunch</b><div class="muted">Measured usna rice or 1–2 small rotis + dal + seasonal sabzi + salad + curd</div></div>
 <div class="meal"><b>Snack</b><div class="muted">Guava/apple + roasted chana · unsweetened tea · sprouts chaat</div></div>
@@ -52,7 +56,7 @@ header{background:#10251f;color:white;padding:22px 18px 20px;border-radius:0 0 2
 <button class="action" onclick="runShortcut('FitMitra – Respiratory Rate')"><b>🌬️</b>Resp. rate</button>
 <button class="action" onclick="runShortcut('FitMitra – Cardio Recovery')"><b>💓</b>Recovery</button>
 </div><p class="muted">Sleep shortcut is intentionally not shown because you previously said it has no sleep data.</p></div>
-<div class="section">Shortcut result · manual fallback</div><div class="card"><p class="muted">If the callback returns no text, the existing Daily Review shortcut needs one final action: “Stop and Output” with the assembled summary text. Recognised labels: Steps, Resting HR, HRV, VO2 Max, Walking Distance, Exercise, Active Energy, Respiratory Rate, Cardio Recovery.</p><textarea id="shortcutPaste" rows="5" placeholder="Paste the output from FitMitra – Daily Review"></textarea><button class="primary" onclick="importShortcutText()">Import shortcut result</button></div>
+<div class="section">Shortcut result · manual fallback</div><div class="card"><p class="muted">If iOS returns to Safari instead of the Home Screen app, the returned result may be in a separate browser storage session. This box accepts the complete Daily Review text; FitMitra extracts the numbers for today.</p><textarea id="shortcutPaste" rows="5" placeholder="Paste the Daily Review result text here only if the callback did not import it"></textarea><button class="primary" onclick="importShortcutText()">Import result for today</button></div>
 <div class="section">⌚ Manual metrics</div><div class="card"><form id="hf"><label>Date</label><input id="hd" type="date" required><div class="row"><div><label>Resting HR (bpm)</label><input id="hrhr" type="number" min="30" max="200"></div><div><label>HRV (ms)</label><input id="hhrv" type="number" min="1" max="300"></div></div><div class="row"><div><label>VO₂ Max</label><input id="hvo2" type="number" min="5" max="100" step=".1"></div><div><label>Steps</label><input id="hsteps" type="number" min="0"></div></div><div class="row"><div><label>Sleep (hours)</label><input id="hsleep" type="number" min="0" max="24" step=".1"></div><div><label>Walking distance (km)</label><input id="hdist" type="number" min="0" step=".1"></div></div><button class="primary">Save metrics</button></form><p class="muted">Manual entry is available if a shortcut result is unavailable. These metrics are stored locally in Safari on this iPhone.</p></div><div class="section">History</div><div class="card" id="hh"></div></section>
 <section id="coach" class="page"><div class="section">✨ Daily FitMitra coach</div><div class="card"><b id="promptTitle">Today's check-in</b><p id="promptText" class="muted">Generate a daily check-in prompt using your latest logs.</p><button class="primary" onclick="makePrompt()">Generate today's ChatGPT prompt</button><button class="secondary" style="width:100%;margin-top:8px" onclick="copyPrompt()">Copy prompt for ChatGPT</button><p class="muted" id="copyStatus">The prompt includes your latest logged metrics and asks ChatGPT for a daily review. You choose what to share.</p></div><div class="section">Daily checklist</div><div class="card" id="coachChecks"></div><div class="section">Weekly review checklist</div><div class="card" id="weeklyChecks"></div></section>
 <section id="reports" class="page"><div class="section">📊 Progress analysis</div><div class="card"><b>Weight trend</b><canvas id="chart" width="600" height="220"></canvas><div id="insight" class="muted">Add weight entries to start your trend.</div></div><div class="section">Six-month roadmap</div><div class="card" id="roadmap"></div><div class="section">Apple Health data import</div><div class="card"><p class="muted">Choose the export.xml file from Health app → profile → Export All Health Data. This version can inspect record types and counts, but does not yet import all records into charts or perform live syncing.</p><input type="file" id="xml" accept=".xml,text/xml"><button class="primary" onclick="inspectHealth()">Inspect Apple Health export</button><div class="muted" id="xmlout" style="margin-top:8px"></div></div><div class="section">Backup & privacy</div><div class="card"><p class="muted">Your entries are stored in this browser on this device. They are not sent to a server. Export a backup regularly. Avoid entering information you do not want stored on this device.</p><button class="secondary" onclick="backup()">Export backup</button> <button class="secondary" onclick="$('restore').click()">Restore backup</button><input hidden type="file" id="restore" accept=".json"><button class="primary" style="background:#8a332b" onclick="wipe()">Delete all local data</button></div></section>
@@ -63,9 +67,33 @@ const K='fitmitra_v2';let db=JSON.parse(localStorage.getItem(K)||'{"weight":[],"
 ['wd','fd','ad','md','hd'].forEach(x=>$(x).value=today());
 function persist(){localStorage.setItem(K,JSON.stringify(db));render()}
 function show(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.p===id));window.scrollTo(0,0);render()}
+function estimateFood(text){
+  const t=String(text||'').toLowerCase();let kcal=0,protein=0,matched=[];
+  const rules=[
+    [/\b(\d+(?:\.\d+)?)\s*(?:katori|bowl)s?\s*(?:of\s*)?(?:cooked\s*)?(?:usna\s*)?rice|\b(\d+(?:\.\d+)?)\s*katori\s*rice/i,130,2.5,'cooked rice per katori'],
+    [/\b(\d+(?:\.\d+)?)\s*(?:roti|chapati|phulka)s?\b/i,110,3.2,'roti'],
+    [/\b(\d+(?:\.\d+)?)\s*(?:katori|bowl)s?\s*(?:of\s*)?dal\b/i,150,9,'dal per bowl'],
+    [/\b(\d+(?:\.\d+)?)\s*(?:egg|eggs)\b/i,72,6.3,'egg'],
+    [/\b(\d+(?:\.\d+)?)\s*(?:g|gm|grams?)\s*(?:of\s*)?(?:rohu|fish)\b/i,1.35,0.20,'fish per gram'],
+    [/\b(\d+(?:\.\d+)?)\s*(?:g|gm|grams?)\s*(?:of\s*)?(?:chicken)\b/i,1.65,0.31,'chicken per gram'],
+    [/\b(\d+(?:\.\d+)?)\s*(?:g|gm|grams?)\s*(?:of\s*)?(?:paneer)\b/i,2.65,0.18,'paneer per gram'],
+    [/\b(\d+(?:\.\d+)?)\s*(?:katori|bowl)s?\s*(?:of\s*)?(?:sabzi|vegetable|bhujia|tarkari)\b/i,100,3,'vegetable bowl'],
+    [/\b(\d+(?:\.\d+)?)\s*(?:banana|bananas)\b/i,105,1.3,'banana'],
+    [/\b(\d+(?:\.\d+)?)\s*(?:apple|apples)\b/i,95,0.5,'apple'],
+    [/\b(\d+(?:\.\d+)?)\s*(?:g|gm|grams?)\s*(?:roasted\s*)?chana\b/i,3.7,0.20,'chana per gram'],
+    [/\b(\d+(?:\.\d+)?)\s*(?:katori|bowl)s?\s*(?:of\s*)?curd|\b(\d+(?:\.\d+)?)\s*(?:katori|bowl)s?\s*dahi/i,95,5,'curd bowl']
+  ];
+  for(const [re,k,p,label] of rules){const m=t.match(re);if(m){const n=Number(m[1]||m[2]||1);kcal+=n*k;protein+=n*p;matched.push(label)}}
+  if(!matched.length)return null;
+  // Add a modest cooking-oil allowance when curry/fried preparations are named.
+  if(/curry|masala|bhujia|fried|tadka|sabzi|tarkari/.test(t)){kcal+=45;matched.push('approximate cooking oil')}
+  return {cal:Math.round(kcal/5)*5,protein:Math.round(protein*10)/10,matched};
+}
+function updateFoodEstimate(){const v=estimateFood($('ft').value);if(v){$('fc').value=v.cal;$('fp').value=v.protein;$('foodEstimateNote').textContent='Estimated from: '+v.matched.join(', ')+'. Recipe, oil and portion sizes can change the actual values.'}else{$('fc').value='';$('fp').value='';$('foodEstimateNote').textContent='Try portions such as 2 roti, 1 katori dal, 150 g rohu, 2 eggs, 50 g roasted chana.'}}
+$('ft').addEventListener('input',updateFoodEstimate);
 function bind(id,coll,fn){$(id).addEventListener('submit',e=>{e.preventDefault();db[coll].unshift(fn());persist();$(id).reset();['wd','fd','ad','md','hd'].forEach(x=>$(x).value=today())})}
 bind('wf','weight',()=>({date:$('wd').value,kg:+$('wv').value,waist:+$('waist').value||null}));
-bind('ff','food',()=>({date:$('fd').value,meal:$('fm').value,food:$('ft').value,cal:+$('fc').value||null,protein:+$('fp').value||null}));
+bind('ff','food',()=>{updateFoodEstimate();return {date:$('fd').value,meal:$('fm').value,food:$('ft').value,cal:+$('fc').value||null,protein:+$('fp').value||null,estimateSource:'offline portion estimate'}});
 bind('af','activity',()=>({date:$('ad').value,type:$('at').value,min:+$('amin').value,km:+$('akm').value||null,hr:+$('ahr').value||null,effort:$('ae').value,symptoms:$('as').value}));
 bind('mf','mind',()=>({date:$('md').value,type:$('mt').value,min:+$('mm').value,feel:$('mfeel').value}));
 bind('hf','watch',()=>({date:$('hd').value,rhr:+$('hrhr').value||null,hrv:+$('hhrv').value||null,vo2:+$('hvo2').value||null,steps:+$('hsteps').value||null,sleep:+$('hsleep').value||null,dist:+$('hdist').value||null}));
@@ -83,13 +111,13 @@ function runDailyReview(){
 function parseShortcutMetrics(raw){
   const t=String(raw||'').replace(/\r/g,' ').replace(/,/g,''), out={};
   const patterns={
-    steps:[/(?:daily\s*)?steps?(?:\s*count)?\s*[:=–-]\s*([\d.]+)/i],
+    steps:[/(?:daily\s*)?steps?(?:\s*count)?(?:\s*\(steps\))?\s*[:=–-]\s*([\d.]+)/i,/step\s*count\s*[:=–-]\s*([\d.]+)/i],
     rhr:[/resting(?:\s+heart)?\s*rate(?:\s*\(bpm\))?\s*[:=–-]\s*([\d.]+)/i,/rhr\s*[:=–-]\s*([\d.]+)/i],
     hrv:[/hrv(?:\s*\(ms\))?\s*[:=–-]\s*([\d.]+)/i,/heart\s*rate\s*variability\s*[:=–-]\s*([\d.]+)/i],
     vo2:[/vo[₂2]\s*max\s*[:=–-]\s*([\d.]+)/i,/vo2max\s*[:=–-]\s*([\d.]+)/i],
     dist:[/walking\s*distance(?:\s*\(km\))?\s*[:=–-]\s*([\d.]+)\s*(?:km)?/i,/distance\s*[:=–-]\s*([\d.]+)\s*km/i],
     exercise:[/exercise(?:\s*(?:minutes?|time))?\s*[:=–-]\s*([\d.]+)/i],
-    activeEnergy:[/active\s*energy(?:\s*\(kcal\))?\s*[:=–-]\s*([\d.]+)/i],
+    activeEnergy:[/active\s*energy(?:\s*\(kcal\))?\s*[:=–-]\s*([\d.]+)/i,/active\s*calories\s*[:=–-]\s*([\d.]+)/i],
     respiratoryRate:[/respiratory\s*rate\s*[:=–-]\s*([\d.]+)/i],
     cardioRecovery:[/cardio\s*recovery\s*[:=–-]\s*([\d.]+)/i]
   };
@@ -127,7 +155,7 @@ const weekly=['Review 7-day weight average','Measure waist (optional)','Review f
 function checklist(target,items,key){$(target).innerHTML=items.map((x,i)=>`<label class="check"><input type="checkbox" data-k="${key}" data-i="${i}" ${((key==='d'?db.checks:db.weekly)[key==='d'?today():weekKey()]||[]).includes(i)?'checked':''}> ${x}</label>`).join('')+`<button class="secondary" onclick="saveChecks('${key}')">Save checklist</button>`}
 function weekKey(){let d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toISOString().slice(0,10)}
 function saveChecks(k){let dest=k==='d'?db.checks:db.weekly,key=k==='d'?today():weekKey();dest[key]=[...document.querySelectorAll(`[data-k="${k}"]:checked`)].map(x=>+x.dataset.i);persist()}
-function render(){let w=db.weight[0]?.kg??85,lost=Math.max(0,85-w),p=Math.min(100,lost/15*100);$('weightNow').textContent=w.toFixed(1)+' kg';$('lost').textContent=lost.toFixed(1)+' kg';$('remaining').textContent=Math.max(0,w-70).toFixed(1)+' kg to goal';$('pct').textContent=Math.round(p)+'%';$('bar').style.width=p+'%';$('rhr').textContent=db.watch.find(x=>x.rhr)?.rhr??'—';$('vo2').textContent=db.watch.find(x=>x.vo2)?.vo2??'—';
+function render(){let w=db.weight[0]?.kg??85,lost=Math.max(0,85-w),p=Math.min(100,lost/15*100);$('weightNow').textContent=w.toFixed(1)+' kg';$('lost').textContent=lost.toFixed(1)+' kg';$('remaining').textContent=Math.max(0,w-70).toFixed(1)+' kg to goal';$('pct').textContent=Math.round(p)+'%';$('bar').style.width=p+'%';const wh=db.watch.find(x=>x.date===today())||db.watch[0]||{};$('rhr').textContent=wh.rhr??'—';$('vo2').textContent=wh.vo2??'—';$('stepsNow').textContent=wh.steps??'—';$('hrvNow').textContent=wh.hrv??'—';$('energyNow').textContent=wh.activeEnergy??'—';$('exerciseNow').textContent=wh.exercise??'—';
 checklist('dailyChecks',daily,'d');checklist('coachChecks',daily,'d');checklist('weeklyChecks',weekly,'w');
 let recent=[...db.weight.map(x=>({d:x.date,t:'Weight '+x.kg+' kg'})),...db.food.map(x=>({d:x.date,t:x.meal+': '+x.food})),...db.activity.map(x=>({d:x.date,t:x.type+' '+x.min+' min'})),...db.mind.map(x=>({d:x.date,t:x.type+' '+x.min+' min'}))].sort((a,b)=>b.d.localeCompare(a.d));$('recent').innerHTML=rows(recent,x=>line(x.t,x.d));
 $('wh').innerHTML=rows(db.weight,x=>line(x.kg+' kg'+(x.waist?' · waist '+x.waist+' cm':''),x.date));$('fh').innerHTML=rows(db.food,x=>line(x.meal+' · '+x.food,x.date+(x.cal?' · '+x.cal+' kcal':'' )+(x.protein?' · '+x.protein+' g protein':'')));$('ah').innerHTML=rows(db.activity,x=>line(x.type+' · '+x.min+' min',x.date+' · '+x.effort+' · symptoms: '+x.symptoms));$('mh').innerHTML=rows(db.mind,x=>line(x.type+' · '+x.min+' min',x.date+' · '+x.feel));$('hh').innerHTML=rows(db.watch,x=>line('RHR '+(x.rhr??'—')+' · HRV '+(x.hrv??'—')+' · VO₂ '+(x.vo2??'—'),x.date+' · steps '+(x.steps??'—')+' · sleep '+(x.sleep??'—')+' h · distance '+(x.dist??'—')+' km'));
