@@ -39,7 +39,7 @@ header{background:#10251f;color:white;padding:22px 18px 20px;border-radius:0 0 2
 <section id="mind" class="page"><div class="section">🧘 Yoga & meditation log</div><div class="notice">Until medically cleared, keep to comfortable seated mindfulness only if it does not trigger symptoms. Avoid exertional yoga, breath retention, forceful breathing and inversions.</div><div class="card"><form id="mf"><label>Date</label><input id="md" type="date" required><label>Practice</label><select id="mt"><option>Meditation</option><option>Gentle mobility (after clearance)</option><option>Yoga (after clearance)</option><option>Relaxation</option></select><label>Duration (min)</label><input id="mm" type="number" min="1" required><label>How did you feel?</label><select id="mfeel"><option>Calm</option><option>Neutral</option><option>Dizzy</option><option>Breathless</option><option>Uncomfortable</option></select><button class="primary">Save practice</button></form></div><div class="section">History</div><div class="card" id="mh"></div></section>
 <section id="watch" class="page">
 <div class="section">⌚ Apple Watch · Shortcut sync</div>
-<div class="notice"><b>Safari + Shortcuts integration:</b> Tap Daily Review to run your existing shortcut. If iOS returns its text result to FitMitra, recognised metrics are saved here. iOS may switch to the Shortcuts app; Safari cannot read Apple Health directly or guarantee silent background runs.</div>
+<div class="notice"><b>Safari + Shortcuts integration:</b> This uses your existing Daily Review shortcut. Tap Sync, let Shortcuts finish, and iOS should return its output to this page. Safari cannot read Apple Health directly or guarantee silent background runs.</div>
 <div class="card"><b>Run your existing Daily Review</b><p class="muted">Uses the shortcut you already created: FitMitra – Daily Review. No new shortcut setup required.</p><button class="primary" onclick="runDailyReview()">⌚ Sync Apple Watch data</button><div id="shortcutStatus" class="muted" style="margin-top:9px">Ready to launch your shortcut.</div></div>
 <div class="section">Your existing individual shortcuts</div><div class="card"><div class="actions">
 <button class="action" onclick="runShortcut('FitMitra – Steps')"><b>👟</b>Steps</button>
@@ -52,14 +52,14 @@ header{background:#10251f;color:white;padding:22px 18px 20px;border-radius:0 0 2
 <button class="action" onclick="runShortcut('FitMitra – Respiratory Rate')"><b>🌬️</b>Resp. rate</button>
 <button class="action" onclick="runShortcut('FitMitra – Cardio Recovery')"><b>💓</b>Recovery</button>
 </div><p class="muted">Sleep shortcut is intentionally not shown because you previously said it has no sleep data.</p></div>
-<div class="section">Shortcut result · manual fallback</div><div class="card"><p class="muted">If iOS does not return the Daily Review result automatically, paste its output here. FitMitra will save any clearly labelled metrics it recognises.</p><textarea id="shortcutPaste" rows="5" placeholder="Paste the output from FitMitra – Daily Review"></textarea><button class="primary" onclick="importShortcutText()">Import shortcut result</button></div>
+<div class="section">Shortcut result · manual fallback</div><div class="card"><p class="muted">If the callback returns no text, the existing Daily Review shortcut needs one final action: “Stop and Output” with the assembled summary text. Recognised labels: Steps, Resting HR, HRV, VO2 Max, Walking Distance, Exercise, Active Energy, Respiratory Rate, Cardio Recovery.</p><textarea id="shortcutPaste" rows="5" placeholder="Paste the output from FitMitra – Daily Review"></textarea><button class="primary" onclick="importShortcutText()">Import shortcut result</button></div>
 <div class="section">⌚ Manual metrics</div><div class="card"><form id="hf"><label>Date</label><input id="hd" type="date" required><div class="row"><div><label>Resting HR (bpm)</label><input id="hrhr" type="number" min="30" max="200"></div><div><label>HRV (ms)</label><input id="hhrv" type="number" min="1" max="300"></div></div><div class="row"><div><label>VO₂ Max</label><input id="hvo2" type="number" min="5" max="100" step=".1"></div><div><label>Steps</label><input id="hsteps" type="number" min="0"></div></div><div class="row"><div><label>Sleep (hours)</label><input id="hsleep" type="number" min="0" max="24" step=".1"></div><div><label>Walking distance (km)</label><input id="hdist" type="number" min="0" step=".1"></div></div><button class="primary">Save metrics</button></form><p class="muted">Manual entry is available if a shortcut result is unavailable. These metrics are stored locally in Safari on this iPhone.</p></div><div class="section">History</div><div class="card" id="hh"></div></section>
 <section id="coach" class="page"><div class="section">✨ Daily FitMitra coach</div><div class="card"><b id="promptTitle">Today's check-in</b><p id="promptText" class="muted">Generate a daily check-in prompt using your latest logs.</p><button class="primary" onclick="makePrompt()">Generate today's ChatGPT prompt</button><button class="secondary" style="width:100%;margin-top:8px" onclick="copyPrompt()">Copy prompt for ChatGPT</button><p class="muted" id="copyStatus">The prompt includes your latest logged metrics and asks ChatGPT for a daily review. You choose what to share.</p></div><div class="section">Daily checklist</div><div class="card" id="coachChecks"></div><div class="section">Weekly review checklist</div><div class="card" id="weeklyChecks"></div></section>
 <section id="reports" class="page"><div class="section">📊 Progress analysis</div><div class="card"><b>Weight trend</b><canvas id="chart" width="600" height="220"></canvas><div id="insight" class="muted">Add weight entries to start your trend.</div></div><div class="section">Six-month roadmap</div><div class="card" id="roadmap"></div><div class="section">Apple Health data import</div><div class="card"><p class="muted">Choose the export.xml file from Health app → profile → Export All Health Data. This version can inspect record types and counts, but does not yet import all records into charts or perform live syncing.</p><input type="file" id="xml" accept=".xml,text/xml"><button class="primary" onclick="inspectHealth()">Inspect Apple Health export</button><div class="muted" id="xmlout" style="margin-top:8px"></div></div><div class="section">Backup & privacy</div><div class="card"><p class="muted">Your entries are stored in this browser on this device. They are not sent to a server. Export a backup regularly. Avoid entering information you do not want stored on this device.</p><button class="secondary" onclick="backup()">Export backup</button> <button class="secondary" onclick="$('restore').click()">Restore backup</button><input hidden type="file" id="restore" accept=".json"><button class="primary" style="background:#8a332b" onclick="wipe()">Delete all local data</button></div></section>
 </main>
 <nav><button data-p="home" class="active" onclick="show('home')"><span>⌂</span>Home</button><button data-p="food" onclick="show('food')"><span>🥗</span>Food</button><button data-p="activity" onclick="show('activity')"><span>🚶</span>Activity</button><button data-p="mind" onclick="show('mind')"><span>🧘</span>Mind</button><button data-p="coach" onclick="show('coach')"><span>✨</span>Coach</button><button data-p="watch" onclick="show('watch')"><span>⌚</span>Watch</button></nav>
 <script>
-const K='fitmitra_v2';let db=JSON.parse(localStorage.getItem(K)||'{"weight":[],"food":[],"activity":[],"mind":[],"watch":[],"checks":{},"weekly":{}}');const $=x=>document.getElementById(x),today=()=>new Date().toISOString().slice(0,10);
+const K='fitmitra_v2';let db=JSON.parse(localStorage.getItem(K)||'{"weight":[],"food":[],"activity":[],"mind":[],"watch":[],"checks":{},"weekly":{}}');const $=x=>document.getElementById(x),today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 ['wd','fd','ad','md','hd'].forEach(x=>$(x).value=today());
 function persist(){localStorage.setItem(K,JSON.stringify(db));render()}
 function show(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.p===id));window.scrollTo(0,0);render()}
@@ -73,30 +73,51 @@ function shortcutURL(name){return 'shortcuts://run-shortcut?name='+encodeURIComp
 function runShortcut(name){$('shortcutStatus').textContent='Opening '+name+'…';window.location.href=shortcutURL(name)}
 function runDailyReview(){
   const base=location.origin+location.pathname;
-  if(!/^https?:$/.test(location.protocol)){ $('shortcutStatus').textContent='Open the installed HTTPS Safari version to use return-to-app sync.'; return; }
   const success=base+'?fitmitraShortcutReturn=1';
   const cancel=base+'?fitmitraShortcutCancel=1';
   const url='shortcuts://x-callback-url/run-shortcut?name='+encodeURIComponent('FitMitra – Daily Review')+'&x-success='+encodeURIComponent(success)+'&x-cancel='+encodeURIComponent(cancel);
-  $('shortcutStatus').textContent='Launching Daily Review. If iOS returns a result, FitMitra will import recognised metrics.';
+  localStorage.setItem('fitmitra_sync_started',String(Date.now()));
+  $('shortcutStatus').textContent='Opening Daily Review. When it finishes, iOS should return here with its output. Keep this page open.';
   window.location.href=url;
 }
 function parseShortcutMetrics(raw){
-  const t=String(raw||'').replace(/\r/g,' '), out={};
-  const patterns={steps:[/steps?\s*[:=–-]\s*([\d,]+)/i,/step count\s*[:=–-]\s*([\d,]+)/i],rhr:[/resting(?: heart)? rate(?: \(bpm\))?\s*[:=–-]\s*([\d.]+)/i,/rhr\s*[:=–-]\s*([\d.]+)/i],hrv:[/hrv(?: \(ms\))?\s*[:=–-]\s*([\d.]+)/i,/heart rate variability\s*[:=–-]\s*([\d.]+)/i],vo2:[/vo[₂2] ?max\s*[:=–-]\s*([\d.]+)/i,/vo2max\s*[:=–-]\s*([\d.]+)/i],dist:[/walking distance(?: \(km\))?\s*[:=–-]\s*([\d.]+)/i,/distance\s*[:=–-]\s*([\d.]+)\s*km/i],exercise:[/exercise(?: minutes?| time)?\s*[:=–-]\s*([\d.]+)/i],activeEnergy:[/active energy(?: \(kcal\))?\s*[:=–-]\s*([\d.]+)/i],respiratoryRate:[/respiratory rate\s*[:=–-]\s*([\d.]+)/i],cardioRecovery:[/cardio recovery\s*[:=–-]\s*([\d.]+)/i]};
-  for(const [key,regs] of Object.entries(patterns)){for(const re of regs){const m=t.match(re);if(m){out[key]=Number(m[1].replace(/,/g,''));break}}}
+  const t=String(raw||'').replace(/\r/g,' ').replace(/,/g,''), out={};
+  const patterns={
+    steps:[/(?:daily\s*)?steps?(?:\s*count)?\s*[:=–-]\s*([\d.]+)/i],
+    rhr:[/resting(?:\s+heart)?\s*rate(?:\s*\(bpm\))?\s*[:=–-]\s*([\d.]+)/i,/rhr\s*[:=–-]\s*([\d.]+)/i],
+    hrv:[/hrv(?:\s*\(ms\))?\s*[:=–-]\s*([\d.]+)/i,/heart\s*rate\s*variability\s*[:=–-]\s*([\d.]+)/i],
+    vo2:[/vo[₂2]\s*max\s*[:=–-]\s*([\d.]+)/i,/vo2max\s*[:=–-]\s*([\d.]+)/i],
+    dist:[/walking\s*distance(?:\s*\(km\))?\s*[:=–-]\s*([\d.]+)\s*(?:km)?/i,/distance\s*[:=–-]\s*([\d.]+)\s*km/i],
+    exercise:[/exercise(?:\s*(?:minutes?|time))?\s*[:=–-]\s*([\d.]+)/i],
+    activeEnergy:[/active\s*energy(?:\s*\(kcal\))?\s*[:=–-]\s*([\d.]+)/i],
+    respiratoryRate:[/respiratory\s*rate\s*[:=–-]\s*([\d.]+)/i],
+    cardioRecovery:[/cardio\s*recovery\s*[:=–-]\s*([\d.]+)/i]
+  };
+  try{const j=JSON.parse(raw);if(j&&typeof j==='object'){for(const k of Object.keys(patterns)){const v=j[k]??j[k==='rhr'?'restingHR':k];if(v!==undefined&&Number.isFinite(Number(v)))out[k]=Number(v)}}}catch{}
+  for(const [key,regs] of Object.entries(patterns)){if(out[key]!==undefined)continue;for(const re of regs){const m=t.match(re);if(m){out[key]=Number(m[1]);break}}}
   return out;
 }
 function saveShortcutMetrics(metrics,raw){
-  const supported=['steps','rhr','hrv','vo2','dist'];
-  const entry={date:today(),source:'FitMitra – Daily Review'};
-  supported.forEach(k=>{if(Number.isFinite(metrics[k]))entry[k]=metrics[k]});
-  if(!supported.some(k=>Number.isFinite(metrics[k])))return false;
-  db.watch.unshift(entry);db.watch=db.watch.slice(0,100);persist();
-  $('shortcutStatus').textContent='Imported: '+Object.keys(entry).filter(k=>supported.includes(k)).join(', ')+'. Other shortcut values remain in the original result.';
+  const keys=['steps','rhr','hrv','vo2','dist','exercise','activeEnergy','respiratoryRate','cardioRecovery'];
+  const entry={date:today(),source:'FitMitra – Daily Review',raw:String(raw||'').slice(0,5000)};
+  keys.forEach(k=>{if(Number.isFinite(metrics[k]))entry[k]=metrics[k]});
+  if(!keys.some(k=>Number.isFinite(metrics[k])))return false;
+  const existing=db.watch.findIndex(x=>x.date===entry.date&&x.source===entry.source);
+  if(existing>=0)db.watch[existing]={...db.watch[existing],...entry};else db.watch.unshift(entry);
+  db.watch=db.watch.slice(0,100);persist();
+  $('shortcutStatus').textContent='Synced successfully: '+keys.filter(k=>Number.isFinite(entry[k])).join(', ')+'.';
   return true;
 }
-function importShortcutText(){const raw=$('shortcutPaste').value.trim();if(!raw){$('shortcutStatus').textContent='Paste the Daily Review result first.';return}const m=parseShortcutMetrics(raw);if(!saveShortcutMetrics(m,raw)){$('shortcutStatus').textContent='No recognised labelled metrics found. Keep the text and check the labels in the shortcut output.'}else{$('shortcutPaste').value='';}}
-function handleShortcutReturn(){const q=new URLSearchParams(location.search);if(q.has('fitmitraShortcutReturn')){const result=q.get('result')||q.get('output')||q.get('text')||'';if(result){$('shortcutPaste').value=result;const m=parseShortcutMetrics(result);if(!saveShortcutMetrics(m,result))$('shortcutStatus').textContent='Returned text received, but no recognised metric labels were found. Review or import it below.';}else{$('shortcutStatus').textContent='Returned from Shortcuts. iOS did not provide a readable result; paste the result below if shown.';}history.replaceState({},'',location.pathname);show('watch');}else if(q.has('fitmitraShortcutCancel')){$('shortcutStatus').textContent='Shortcut cancelled.';history.replaceState({},'',location.pathname);show('watch');}}
+function importShortcutText(){const raw=$('shortcutPaste').value.trim();if(!raw){$('shortcutStatus').textContent='Paste the Daily Review result first.';return}const m=parseShortcutMetrics(raw);if(!saveShortcutMetrics(m,raw)){$('shortcutStatus').textContent='No recognised values found. Check the output labels shown above.'}else{$('shortcutPaste').value='';}}
+function handleShortcutReturn(){
+  const q=new URLSearchParams(location.search);
+  if(q.has('fitmitraShortcutReturn')){
+    const result=q.get('result')||q.get('output')||q.get('text')||q.get('shortcutOutput')||'';
+    if(result){$('shortcutPaste').value=result;const m=parseShortcutMetrics(result);if(!saveShortcutMetrics(m,result))$('shortcutStatus').textContent='Returned to FitMitra, but no labelled metrics were found. Check the returned text below.';}
+    else{$('shortcutStatus').textContent='Returned from Shortcuts, but no result text arrived. The Daily Review shortcut must finish with a “Stop and Output” action containing its summary text.';}
+    history.replaceState({},'',location.pathname);show('watch');
+  }else if(q.has('fitmitraShortcutCancel')){$('shortcutStatus').textContent='Shortcut cancelled.';history.replaceState({},'',location.pathname);show('watch');}
+}
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function rows(a,fn){return a.length?a.slice(0,15).map(fn).join(''):'<span class="muted">No entries yet.</span>'}
